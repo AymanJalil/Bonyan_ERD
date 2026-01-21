@@ -497,6 +497,23 @@
             width: 0%;
             transition: width 0.1s ease;
         }
+
+        #backBtn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: #10b981; /* green */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        
+          #backBtn:hover {
+            background-color: #047857;
+            transform: translateY(-2px);
+        }
     </style>
 </head>
 <body>
@@ -508,6 +525,7 @@
         <header>
             <h1>🏗️ بنيان Bonyan</h1>
             <p class="subtitle">Smart Real Estate Platform - Database Architecture</p>
+            <button id="backBtn">Back to Home</button>
             <div class="stats">
                 <div class="stat-item">
                     <div class="stat-number">26</div>
@@ -1434,6 +1452,11 @@
             card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
             observer.observe(card);
         });
+
+        document.getElementById("backBtn").onclick = function () {
+            window.location.href = "index.html";
+        };
     </script>
 </body>
+
 </html>
