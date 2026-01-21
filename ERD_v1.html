@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonyan Platform - Complete ERD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Palette - Sophisticated Dark */
+            --primary: #0a4d68;
+            --secondary: #088395;
+            --accent: #05bfdb;
+            --gold: #d4af37;
+            --vermillion: #e63946;
+            --emerald: #2a9d8f;
+            --amethyst: #9d4edd;
+            
+            --bg-dark: #0d1117;
+            --bg-darker: #010409;
+            --bg-card: #161b22;
+            --bg-hover: #1f2937;
+            
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-dim: #6e7681;
+            
+            --border: #30363d;
+            --border-bright: #484f58;
+            
+            /* Category Colors */
+            --core: #e63946;
+            --property: #2a9d8f;
+            --interaction: #f4a261;
+            --ai: #9d4edd;
+            --security: #ef4444;
+            --business: #10b981;
+            --notification: #3b82f6;
+            --system: #6366f1;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg-darker);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(8, 131, 149, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(157, 78, 221, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        header {
+            max-width: 1400px;
+            margin: 0 auto 50px;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 50%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-weight: 400;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .metrics {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 5px;
+        }
+
+        /* Legend */
+        .legend {
+            max-width: 1400px;
+            margin: 0 auto 40px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            animation: fadeIn 1.2s ease-out 0.7s both;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* ERD Canvas */
+        .erd-wrapper {
+            margin: 0 auto;
+            padding: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1.5s ease-out 0.9s both;
+            overflow-x: auto;
+        }
+
+        .erd-canvas {
+            position: relative;
+            width: 4200px;
+            height: 2400px;
+            margin: 0 auto;
+        }
+
+        /* Table Cards */
+        .table {
+            position: absolute;
+            min-width: 280px;
+            max-width: 320px;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-card) 100%);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .table:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(5, 191, 219, 0.2);
+            border-color: var(--accent);
+            z-index: 10;
+        }
+
+        .table-header {
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(5, 191, 219, 0.1), rgba(8, 131, 149, 0.1));
+            border-bottom: 2px solid;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-icon {
+            font-size: 1.5rem;
+        }
+
+        .table-name {
+            flex: 1;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .table-badge {
+            font-size: 0.65rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .table-body {
+            padding: 15px;
+        }
+
+        .field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .field:hover {
+            background: var(--bg-hover);
+            transform: translateX(3px);
+        }
+
+        .field-icon {
+            font-size: 0.9rem;
+            width: 18px;
+        }
+
+        .field-name {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .field-type {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .field-constraint {
+            font-size: 0.65rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .pk { 
+            background: rgba(244, 162, 97, 0.2); 
+            color: #f4a261;
+        }
+
+        .fk { 
+            background: rgba(42, 157, 143, 0.2); 
+            color: #2a9d8f;
+        }
+
+        .uk { 
+            background: rgba(157, 78, 221, 0.2); 
+            color: #9d4edd;
+        }
+
+        /* Category-specific colors */
+        .core { border-left: 4px solid var(--core); }
+        .core .table-header { border-bottom-color: var(--core); }
+        .core .table-badge { background: rgba(230, 57, 70, 0.2); color: var(--core); }
+
+        .property { border-left: 4px solid var(--property); }
+        .property .table-header { border-bottom-color: var(--property); }
+        .property .table-badge { background: rgba(42, 157, 143, 0.2); color: var(--property); }
+
+        .interaction { border-left: 4px solid var(--interaction); }
+        .interaction .table-header { border-bottom-color: var(--interaction); }
+        .interaction .table-badge { background: rgba(244, 162, 97, 0.2); color: var(--interaction); }
+
+        .ai { border-left: 4px solid var(--ai); }
+        .ai .table-header { border-bottom-color: var(--ai); }
+        .ai .table-badge { background: rgba(157, 78, 221, 0.2); color: var(--ai); }
+
+        .security { border-left: 4px solid var(--security); }
+        .security .table-header { border-bottom-color: var(--security); }
+        .security .table-badge { background: rgba(239, 68, 68, 0.2); color: var(--security); }
+
+        .business { border-left: 4px solid var(--business); }
+        .business .table-header { border-bottom-color: var(--business); }
+        .business .table-badge { background: rgba(16, 185, 129, 0.2); color: var(--business); }
+
+        .notification { border-left: 4px solid var(--notification); }
+        .notification .table-header { border-bottom-color: var(--notification); }
+        .notification .table-badge { background: rgba(59, 130, 246, 0.2); color: var(--notification); }
+
+        .system { border-left: 4px solid var(--system); }
+        .system .table-header { border-bottom-color: var(--system); }
+        .system .table-badge { background: rgba(99, 102, 241, 0.2); color: var(--system); }
+
+        /* Relationship Lines */
+        .relationships {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .rel-line {
+            stroke: var(--accent);
+            stroke-width: 1.5;
+            fill: none;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+
+        .rel-arrow {
+            fill: var(--accent);
+            opacity: 0.6;
+        }
+
+        /* Footer */
+        footer {
+            max-width: 1400px;
+            margin: 60px auto 40px;
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .tech-tags {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tech-tag {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Scroll indicator */
+        .scroll-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            border-radius: 25px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            animation: pulse 2s infinite;
+            z-index: 100;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Responsive - hide on small screens */
+        @media (max-width: 1200px) {
+            .scroll-hint {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>بنيان BONYAN</h1>
+            <p class="tagline">Smart Real Estate Platform · Entity-Relationship Diagram</p>
+            
+            <div class="metrics">
+                <div class="metric">
+                    <span class="metric-value">26</span>
+                    <span class="metric-label">Tables</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">100+</span>
+                    <span class="metric-label">Relationships</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">8</span>
+                    <span class="metric-label">Categories</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">500GB</span>
+                    <span class="metric-label">Scalable</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--core);"></span>
+                <span>Core</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--property);"></span>
+                <span>Property Management</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--interaction);"></span>
+                <span>User Interaction</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--ai);"></span>
+                <span>AI & Analytics</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--security);"></span>
+                <span>Security</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--business);"></span>
+                <span>Business</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--notification);"></span>
+                <span>Notifications</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: var(--system);"></span>
+                <span>System</span>
+            </div>
+        </div>
+
+        <div class="erd-wrapper">
+            <div class="erd-canvas">
+                <!-- SVG for relationship lines -->
+                <svg class="relationships" width="4200" height="2400">
+                    <defs>
+                        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                            <polygon points="0 0, 8 4, 0 8" class="rel-arrow" />
+                        </marker>
+                    </defs>
+
+                    <!-- Core relationships -->
+                    <line x1="390" y1="180" x2="650" y2="180" class="rel-line" marker-end="url(#arrow)" />
+                    <line x1="280" y1="350" x2="280" y2="550" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 390 600 Q 525 600, 525 280 Q 525 180, 650 180" class="rel-line" marker-end="url(#arrow)" />
+                    
+                    <!-- Property relationships -->
+                    <line x1="950" y1="180" x2="1100" y2="180" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 950 250 Q 1025 250, 1025 550 Q 1025 620, 1100 620" class="rel-line" marker-end="url(#arrow)" />
+                    <line x1="950" y1="320" x2="1100" y2="1050" class="rel-line" marker-end="url(#arrow)" />
+                    <line x1="950" y1="230" x2="1550" y2="230" class="rel-line" marker-end="url(#arrow)" />
+                    
+                    <!-- User interaction relationships -->
+                    <path d="M 390 250 Q 800 250, 800 1600 Q 950 1600, 1100 1600" class="rel-line" marker-end="url(#arrow)" />
+                    <line x1="950" y1="400" x2="1550" y2="1600" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 390 280 Q 950 280, 950 1900 Q 1025 1900, 1100 1900" class="rel-line" marker-end="url(#arrow)" />
+                    <line x1="950" y1="350" x2="1550" y2="1900" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 390 300 Q 1000 300, 1000 850 Q 1050 850, 1550 850" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 950 280 Q 1275 280, 1275 850 Q 1400 850, 1550 850" class="rel-line" marker-end="url(#arrow)" />
+                    
+                    <!-- AI relationships -->
+                    <path d="M 390 200 Q 2300 200, 2300 180 Q 2450 180, 2550 180" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 950 200 Q 2400 200, 2400 180 Q 2500 180, 2550 180" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 390 220 Q 2350 220, 2350 600 Q 2500 600, 2550 600" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 950 220 Q 2300 220, 2300 600 Q 2450 600, 2550 600" class="rel-line" marker-end="url(#arrow)" />
+                    
+                    <!-- Business relationships -->
+                    <path d="M 390 320 Q 3200 320, 3200 1050 Q 3350 1050, 3500 1050" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 280 750 Q 280 900, 3250 900 Q 3250 1050, 3500 1050" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 3800 1150 Q 3800 1300, 3500 1300" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 3800 1450 Q 3800 1550, 3500 1550" class="rel-line" marker-end="url(#arrow)" />
+                    
+                    <!-- Notification relationships -->
+                    <path d="M 390 230 Q 3300 230, 3300 1900 Q 3350 1900, 3500 1900" class="rel-line" marker-end="url(#arrow)" />
+                    <path d="M 950 270 Q 3350 270, 3350 2150 Q 3400 2150, 3500 2150" class="rel-line" marker-end="url(#arrow)" />
+                </svg>
+
+                <!-- CORE TABLES -->
+                <!-- users -->
+                <div class="table core" style="left: 100px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">👤</span>
+                        <span class="table-name">users</span>
+                        <span class="table-badge">CORE</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📧</span>
+                            <span class="field-name">email</span>
+                            <span class="field-type">VARCHAR</span>
+                            <span class="field-constraint uk">UK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📱</span>
+                            <span class="field-name">phone</span>
+                            <span class="field-type">VARCHAR</span>
+                            <span class="field-constraint uk">UK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🔒</span>
+                            <span class="field-name">password_hash</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">full_name_ar</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">user_type</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">✅</span>
+                            <span class="field-name">is_verified</span>
+                            <span class="field-type">BOOLEAN</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">⭐</span>
+                            <span class="field-name">reputation_score</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- real_estate_offices -->
+                <div class="table core" style="left: 100px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">🏢</span>
+                        <span class="table-name">real_estate_offices</span>
+                        <span class="table-badge">CORE</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">office_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏢</span>
+                            <span class="field-name">office_name_ar</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📜</span>
+                            <span class="field-name">license_number</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📍</span>
+                            <span class="field-name">location</span>
+                            <span class="field-type">GEOGRAPHY</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💎</span>
+                            <span class="field-name">subscription_plan</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROPERTY MANAGEMENT -->
+                <!-- properties -->
+                <div class="table property" style="left: 650px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">🏠</span>
+                        <span class="table-name">properties</span>
+                        <span class="table-badge">PROPERTY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏢</span>
+                            <span class="field-name">office_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">property_type</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">price</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📏</span>
+                            <span class="field-name">area_sqm</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📍</span>
+                            <span class="field-name">location</span>
+                            <span class="field-type">GEOGRAPHY</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">attributes</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🤖</span>
+                            <span class="field-name">ai_quality_score</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- property_media -->
+                <div class="table property" style="left: 1100px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">📸</span>
+                        <span class="table-name">property_media</span>
+                        <span class="table-badge">PROPERTY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">media_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🎬</span>
+                            <span class="field-name">media_type</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🔗</span>
+                            <span class="field-name">file_url</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">✨</span>
+                            <span class="field-name">is_primary</span>
+                            <span class="field-type">BOOLEAN</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- price_history -->
+                <div class="table property" style="left: 1100px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">💹</span>
+                        <span class="table-name">price_history</span>
+                        <span class="table-badge">PROPERTY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">history_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">old_price</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">new_price</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📊</span>
+                            <span class="field-name">change_percentage</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- property_comparisons -->
+                <div class="table property" style="left: 1100px; top: 1000px;">
+                    <div class="table-header">
+                        <span class="table-icon">⚖️</span>
+                        <span class="table-name">property_comparisons</span>
+                        <span class="table-badge">PROPERTY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">comparison_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_ids</span>
+                            <span class="field-type">UUID[]</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">comparison_criteria</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USER INTERACTION -->
+                <!-- favorites -->
+                <div class="table interaction" style="left: 1100px; top: 1500px;">
+                    <div class="table-header">
+                        <span class="table-icon">❤️</span>
+                        <span class="table-name">favorites</span>
+                        <span class="table-badge">INTERACTION</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">favorite_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📁</span>
+                            <span class="field-name">folder_name</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- messages -->
+                <div class="table interaction" style="left: 1100px; top: 1850px;">
+                    <div class="table-header">
+                        <span class="table-icon">💬</span>
+                        <span class="table-name">messages</span>
+                        <span class="table-badge">INTERACTION</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">message_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">sender_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">recipient_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📝</span>
+                            <span class="field-name">message_text</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- reviews_ratings -->
+                <div class="table interaction" style="left: 1550px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">⭐</span>
+                        <span class="table-name">reviews_ratings</span>
+                        <span class="table-badge">INTERACTION</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">review_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">⭐</span>
+                            <span class="field-name">rating</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📝</span>
+                            <span class="field-name">review_text_ar</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">✅</span>
+                            <span class="field-name">is_verified_buyer</span>
+                            <span class="field-type">BOOLEAN</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- property_views -->
+                <div class="table interaction" style="left: 1550px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">👁️</span>
+                        <span class="table-name">property_views</span>
+                        <span class="table-badge">INTERACTION</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">view_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📱</span>
+                            <span class="field-name">device_type</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">⏱️</span>
+                            <span class="field-name">view_duration_seconds</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- user_searches -->
+                <div class="table interaction" style="left: 1550px; top: 1000px;">
+                    <div class="table-header">
+                        <span class="table-icon">🔍</span>
+                        <span class="table-name">user_searches</span>
+                        <span class="table-badge">INTERACTION</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">search_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">property_type</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">price_min</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📍</span>
+                            <span class="field-name">search_polygon</span>
+                            <span class="field-type">GEOGRAPHY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- saved_searches -->
+                <div class="table interaction" style="left: 1550px; top: 1450px;">
+                    <div class="table-header">
+                        <span class="table-icon">🔔</span>
+                        <span class="table-name">saved_searches</span>
+                        <span class="table-badge">INTERACTION</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">saved_search_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📝</span>
+                            <span class="field-name">search_name</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">search_criteria</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">⏰</span>
+                            <span class="field-name">alert_frequency</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI & ANALYTICS -->
+                <!-- ai_recommendations -->
+                <div class="table ai" style="left: 2550px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">🤖</span>
+                        <span class="table-name">ai_recommendations</span>
+                        <span class="table-badge">AI</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">recommendation_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🎯</span>
+                            <span class="field-name">relevance_score</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">recommendation_reasons</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ai_price_estimates -->
+                <div class="table ai" style="left: 2550px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">💡</span>
+                        <span class="table-name">ai_price_estimates</span>
+                        <span class="table-badge">AI</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">estimate_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏙️</span>
+                            <span class="field-name">governorate</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">property_type</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">estimated_price_avg</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📊</span>
+                            <span class="field-name">confidence_score</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- market_statistics -->
+                <div class="table ai" style="left: 2550px; top: 1000px;">
+                    <div class="table-header">
+                        <span class="table-icon">📊</span>
+                        <span class="table-name">market_statistics</span>
+                        <span class="table-badge">AI</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">stat_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏙️</span>
+                            <span class="field-name">governorate</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📅</span>
+                            <span class="field-name">stat_period</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">avg_price</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📈</span>
+                            <span class="field-name">total_listings</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- activity_log -->
+                <div class="table ai" style="left: 2550px; top: 1450px;">
+                    <div class="table-header">
+                        <span class="table-icon">📝</span>
+                        <span class="table-name">activity_log</span>
+                        <span class="table-badge">ANALYTICS</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">activity_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🎬</span>
+                            <span class="field-name">activity_type</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">metadata</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECURITY -->
+                <!-- reports -->
+                <div class="table security" style="left: 2050px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">🚨</span>
+                        <span class="table-name">reports</span>
+                        <span class="table-badge">SECURITY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">report_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">reported_by</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🎯</span>
+                            <span class="field-name">report_type</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">⚠️</span>
+                            <span class="field-name">reason</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🔥</span>
+                            <span class="field-name">priority</span>
+                            <span class="field-type">INTEGER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- blacklist -->
+                <div class="table security" style="left: 2050px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">🚫</span>
+                        <span class="table-name">blacklist</span>
+                        <span class="table-badge">SECURITY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">blacklist_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">blacklist_type</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📝</span>
+                            <span class="field-name">value</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📄</span>
+                            <span class="field-name">reason</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- audit_log -->
+                <div class="table security" style="left: 2050px; top: 1000px;">
+                    <div class="table-header">
+                        <span class="table-icon">📜</span>
+                        <span class="table-name">audit_log</span>
+                        <span class="table-badge">SECURITY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">log_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🎬</span>
+                            <span class="field-name">action_type</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">old_values</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">new_values</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BUSINESS -->
+                <!-- subscription_plans -->
+                <div class="table business" style="left: 3500px; top: 1000px;">
+                    <div class="table-header">
+                        <span class="table-icon">💎</span>
+                        <span class="table-name">subscription_plans</span>
+                        <span class="table-badge">BUSINESS</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">plan_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">plan_code</span>
+                            <span class="field-type">VARCHAR</span>
+                            <span class="field-constraint uk">UK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">price_monthly</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">features</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- subscriptions -->
+                <div class="table business" style="left: 3500px; top: 1400px;">
+                    <div class="table-header">
+                        <span class="table-icon">🎫</span>
+                        <span class="table-name">subscriptions</span>
+                        <span class="table-badge">BUSINESS</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">subscription_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💎</span>
+                            <span class="field-name">plan_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📅</span>
+                            <span class="field-name">start_date</span>
+                            <span class="field-type">DATE</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📅</span>
+                            <span class="field-name">end_date</span>
+                            <span class="field-type">DATE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- transactions -->
+                <div class="table business" style="left: 3500px; top: 1800px;">
+                    <div class="table-header">
+                        <span class="table-icon">💳</span>
+                        <span class="table-name">transactions</span>
+                        <span class="table-badge">BUSINESS</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">transaction_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🎫</span>
+                            <span class="field-name">subscription_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">💰</span>
+                            <span class="field-name">amount</span>
+                            <span class="field-type">DECIMAL</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏦</span>
+                            <span class="field-name">payment_method</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOTIFICATIONS -->
+                <!-- notifications -->
+                <div class="table notification" style="left: 3500px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">🔔</span>
+                        <span class="table-name">notifications</span>
+                        <span class="table-badge">NOTIFY</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">notification_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">notification_type</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📝</span>
+                            <span class="field-name">title_ar</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">✅</span>
+                            <span class="field-name">is_read</span>
+                            <span class="field-type">BOOLEAN</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- social_shares -->
+                <div class="table notification" style="left: 3500px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">🔗</span>
+                        <span class="table-name">social_shares</span>
+                        <span class="table-badge">SOCIAL</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">share_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏠</span>
+                            <span class="field-name">property_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">👤</span>
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint fk">FK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📱</span>
+                            <span class="field-name">platform</span>
+                            <span class="field-type">ENUM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SYSTEM -->
+                <!-- system_settings -->
+                <div class="table system" style="left: 3050px; top: 100px;">
+                    <div class="table-header">
+                        <span class="table-icon">⚙️</span>
+                        <span class="table-name">system_settings</span>
+                        <span class="table-badge">SYSTEM</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">setting_key</span>
+                            <span class="field-type">VARCHAR</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📦</span>
+                            <span class="field-name">setting_value</span>
+                            <span class="field-type">JSONB</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">category</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- email_templates -->
+                <div class="table system" style="left: 3050px; top: 550px;">
+                    <div class="table-header">
+                        <span class="table-icon">✉️</span>
+                        <span class="table-name">email_templates</span>
+                        <span class="table-badge">SYSTEM</span>
+                    </div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-icon">🔑</span>
+                            <span class="field-name">template_id</span>
+                            <span class="field-type">UUID</span>
+                            <span class="field-constraint pk">PK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">🏷️</span>
+                            <span class="field-name">template_code</span>
+                            <span class="field-type">VARCHAR</span>
+                            <span class="field-constraint uk">UK</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📝</span>
+                            <span class="field-name">subject_ar</span>
+                            <span class="field-type">VARCHAR</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-icon">📄</span>
+                            <span class="field-name">body_ar</span>
+                            <span class="field-type">TEXT</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p style="font-size: 1.1rem; margin-bottom: 15px;">
+                <strong>Bonyan Platform</strong> · Complete Database Architecture
+            </p>
+            <p style="margin-bottom: 20px;">
+                PostgreSQL 15+ with PostGIS | Arabic-First Design | AI-Powered Analytics
+            </p>
+            <div class="tech-tags">
+                <span class="tech-tag">PostgreSQL 15+</span>
+                <span class="tech-tag">PostGIS</span>
+                <span class="tech-tag">JSONB</span>
+                <span class="tech-tag">Full-Text Search</span>
+                <span class="tech-tag">26 Tables</span>
+                <span class="tech-tag">50+ Indexes</span>
+                <span class="tech-tag">100+ Relationships</span>
+            </div>
+            <p style="margin-top: 25px; font-size: 0.9rem;">
+                Designed for the Iraqi Real Estate Market · Scalable from 5K to 500K+ Properties
+            </p>
+        </footer>
+    </div>
+
+    <div class="scroll-hint">← Scroll horizontally to view all tables →</div>
+
+    <script>
+        // Hide scroll hint after scrolling
+        let scrollTimeout;
+        document.querySelector('.erd-wrapper').addEventListener('scroll', function() {
+            clearTimeout(scrollTimeout);
+            document.querySelector('.scroll-hint').style.opacity = '0';
+            scrollTimeout = setTimeout(() => {
+                document.querySelector('.scroll-hint').style.opacity = '1';
+            }, 2000);
+        });
+
+        // Relationship line hover effects
+        const tables = document.querySelectorAll('.table');
+        tables.forEach(table => {
+            table.addEventListener('mouseenter', function() {
+                document.querySelectorAll('.rel-line').forEach(line => {
+                    line.style.opacity = '0.15';
+                });
+            });
+            table.addEventListener('mouseleave', function() {
+                document.querySelectorAll('.rel-line').forEach(line => {
+                    line.style.opacity = '0.4';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
