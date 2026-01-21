@@ -424,6 +424,23 @@
                 display: block;
             }
         }
+
+        #dbBtn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: #2563eb; /* blue */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+          }
+        
+          #dbBtn:hover {
+            background-color: #1e40af;
+            transform: translateY(-2px);
+          }
     </style>
 </head>
 <body>
@@ -431,7 +448,8 @@
         <header>
             <h1>بنيان BONYAN</h1>
             <p class="tagline">Smart Real Estate Platform · Entity-Relationship Diagram</p>
-            
+            <button id="dbBtn">View Database Architecture</button>
+
             <div class="metrics">
                 <div class="metric">
                     <span class="metric-value">26</span>
@@ -1587,7 +1605,12 @@
                 });
             });
         });
+
+        document.getElementById("dbBtn").onclick = function () {
+            window.location.href = "DatabaseArchitecture_v1.html";
+        };
     </script>
 </body>
 
 </html>
+
